@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:task1/constants/list_of_color.dart';
-import 'package:task1/constants/list_of_images.dart';
-import 'package:task1/constants/list_of_names.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:task1/constants/list_of_items.dart';
+import 'package:task1/models/items_model.dart';
 
 class BodyHomePage extends StatefulWidget {
   const BodyHomePage({super.key});
@@ -13,14 +12,13 @@ class BodyHomePage extends StatefulWidget {
 
 class _BodyHomePageState extends State<BodyHomePage> {
   final player = AudioPlayer();
-  String? selectedName;
-  String? selectedImage;
+  ItemsModel? selectedItem;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.green[400],
+        backgroundColor: Colors.purpleAccent,
         title: Text(
           "Drag and Drop ",
           style: TextStyle(
@@ -36,12 +34,12 @@ class _BodyHomePageState extends State<BodyHomePage> {
           Padding(
             padding: const EdgeInsets.only(top: 30),
             child: Column(
-              children: listOfNames
+              children: items
                   .map(
-                    (textItem) => InkWell(
+                    (item) => InkWell(
                       onTap: () {
                         setState(() {
-                          selectedName = textItem;
+                          selectedItem = item;
                         });
                       },
                       child: Container(
@@ -50,12 +48,12 @@ class _BodyHomePageState extends State<BodyHomePage> {
                         padding: EdgeInsets.all(12),
                         margin: EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: listOfColors[listOfNames.indexOf(textItem)],
+                          color: item.color,
                           borderRadius: BorderRadius.circular(15),
                         ),
                         child: Center(
                           child: Text(
-                            textItem,
+                            item.name,
                             style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w400,
@@ -71,35 +69,22 @@ class _BodyHomePageState extends State<BodyHomePage> {
           Padding(
             padding: const EdgeInsets.only(top: 30),
             child: Column(
-              children: listOfImages
+              children: items
                   .map(
-                    (imageItem) => InkWell(
+                    (item) => InkWell(
                       onTap: () async {
-                        setState(() {
-                          selectedImage = imageItem.toString();
-                        });
-
-                        if (selectedName != null && selectedImage != null) {
-                          int indexName = listOfNames.indexOf(selectedName!);
-                          int indexImage = listOfImages.indexOf(imageItem);
-
-                          if (indexName == indexImage) {
-                            await player.play(
-                              AssetSource("sounds/happy.mp3"),
-                            );
+                        if (selectedItem != null) {
+                          if (selectedItem == item) {
+                            await player.play(AssetSource("sounds/happy.mp3"));
 
                             setState(() {
-                              listOfNames.removeAt(indexName);
-                              listOfImages.removeAt(indexImage);
+                              items.remove(item);
                             });
                           } else {
-                            await player.play(
-                              AssetSource("sounds/sad.mp3"),
-                            );
+                            await player.play(AssetSource("sounds/sad.mp3"));
                           }
 
-                          selectedName = null;
-                          selectedImage = null;
+                          selectedItem = null;
                         }
                       },
                       child: Container(
@@ -118,7 +103,7 @@ class _BodyHomePageState extends State<BodyHomePage> {
                             ),
                           ],
                         ),
-                        child: imageItem,
+                        child: Image.asset(item.image),
                       ),
                     ),
                   )
