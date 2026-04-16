@@ -12,15 +12,17 @@ class BodyHomePage extends StatefulWidget {
 
 class _BodyHomePageState extends State<BodyHomePage> {
   final player = AudioPlayer();
-  ItemsModel? selectedItem;
+
+  List<ItemsModel> itemsList = List.from(items);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.purpleAccent,
-        title: Text(
-          "Drag and Drop ",
+        title: const Text(
+          "Drag and Drop",
           style: TextStyle(
             color: Colors.white,
             fontSize: 28,
@@ -28,87 +30,96 @@ class _BodyHomePageState extends State<BodyHomePage> {
           ),
         ),
       ),
+
       body: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 30),
-            child: Column(
-              children: items
-                  .map(
-                    (item) => InkWell(
-                      onTap: () {
-                        setState(() {
-                          selectedItem = item;
-                        });
-                      },
-                      child: Container(
-                        height: 60,
-                        width: 160,
-                        padding: EdgeInsets.all(12),
-                        margin: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: item.color,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Center(
-                          child: Text(
-                            item.name,
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
+   
+          Column(
+            children: itemsList.map((item) {
+              return Draggable<ItemsModel>(
+                data: item,
+                feedback: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    height: 60,
+                    width: 160,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: item.color,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Center(
+                      child: Text(
+                        item.name,
+                        style: const TextStyle(fontSize: 24),
                       ),
                     ),
-                  )
-                  .toList(),
-            ),
+                  ),
+                ),
+
+                childWhenDragging: Container(
+                  height: 60,
+                  width: 160,
+                  margin: const EdgeInsets.all(10),
+                ),
+
+                child: Container(
+                  height: 60,
+                  width: 160,
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: item.color,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Center(
+                    child: Text(
+                      item.name,
+                      style: const TextStyle(fontSize: 24),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 30),
-            child: Column(
-              children: items
-                  .map(
-                    (item) => InkWell(
-                      onTap: () async {
-                        if (selectedItem != null) {
-                          if (selectedItem == item) {
-                            await player.play(AssetSource("sounds/happy.mp3"));
 
-                            setState(() {
-                              items.remove(item);
-                            });
-                          } else {
-                            await player.play(AssetSource("sounds/sad.mp3"));
-                          }
+          Column(
+            children: itemsList.map((item) {
+              return DragTarget<ItemsModel>(
+                onAccept: (receivedItem) async {
+                  if (receivedItem.name == item.name) {
+                    await player.play(AssetSource("sounds/happy.mp3"));
 
-                          selectedItem = null;
-                        }
-                      },
-                      child: Container(
-                        height: 130,
-                        width: 160,
-                        margin: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.25),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
+                    setState(() {
+                      itemsList.remove(receivedItem);
+                    });
+                  } else {
+                    await player.play(AssetSource("sounds/sad.mp3"));
+                  }
+                },
+
+                builder: (context, accepted, rejected) {
+                  return Container(
+                    height: 130,
+                    width: 160,
+                    margin: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.25),
+                          blurRadius: 10,
+                          offset: const Offset(0, 6),
                         ),
-                        child: Image.asset(item.image),
-                      ),
+                      ],
                     ),
-                  )
-                  .toList(),
-            ),
+                    child: Image.asset(item.image),
+                  );
+                },
+              );
+            }).toList(),
           ),
         ],
       ),
